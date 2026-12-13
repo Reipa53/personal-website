@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+    <script>document.documentElement.classList.add("js");</script>
     <style>
         /* =========================================================
            DARK HERO — cinematic, glassy, violet glow
@@ -32,12 +33,30 @@
             --radius-lg: 24px;
             --touch: 44px;
             --page: 1200px;
+
+            /* Motion tokens */
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+            --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+            --header-offset: 112px;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        section[id],
+        .blog-post {
+            scroll-margin-top: var(--header-offset);
+        }
+
+        #home {
+            scroll-margin-top: 0;
         }
 
         body {
@@ -115,35 +134,49 @@
             flex-shrink: 0;
         }
 
+        /* Menu: two identical link rows. The top copy is styled as "active"
+           and clipped to the current link, so the pill slides between
+           sections with text and background changing in sync. */
+        .nav-tabs {
+            position: relative;
+        }
+
         .nav-links {
             display: flex;
             gap: 4px;
         }
 
-        .nav-links button {
-            font-family: var(--font);
+        .nav-links a {
+            display: inline-flex;
+            align-items: center;
             font-size: 0.9375rem;
             font-weight: 500;
             color: var(--muted);
-            background: none;
-            border: 1px solid transparent;
-            cursor: pointer;
+            text-decoration: none;
             min-height: var(--touch);
             padding: 0 20px;
             border-radius: 999px;
-            transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+            transition: color 150ms ease;
         }
 
-        .nav-links button:hover {
-            color: var(--white);
+        .nav-links-active {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            clip-path: inset(0 100% 0 0 round 999px);
+            transition: clip-path 250ms var(--ease-in-out);
         }
 
-        .nav-links button.active {
+        .nav-links-active a {
             color: var(--white);
-            font-weight: 600;
             background: var(--glass-strong);
-            border-color: var(--border);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 0 1px var(--border), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .nav-links a:hover {
+                color: var(--white);
+            }
         }
 
         /* --- MAIN --- */
@@ -151,25 +184,23 @@
             max-width: var(--page);
             margin: 0 auto;
             padding: 120px 24px 40px;
-            min-height: 80vh;
         }
 
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.6s ease-out;
+        #blog,
+        #publications {
+            margin-top: 128px;
         }
 
-        .tab-content.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(16px); }
-            to   { opacity: 1; transform: translateY(0); }
+        .section-title {
+            font-size: clamp(2.25rem, 5vw, 3.5rem);
+            font-weight: 600;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            margin-bottom: 32px;
         }
 
         /* --- HOME: CINEMATIC HERO --- */
-        #home.active {
+        #home {
             margin-top: -100px;   /* hero sits behind the floating nav */
         }
 
@@ -280,12 +311,7 @@
             border: 1px solid var(--border);
             border-radius: 999px;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            transition: background-color 0.2s, transform 0.2s;
-        }
-
-        .social-link:hover {
-            background: rgba(255, 255, 255, 0.16);
-            transform: translateY(-1px);
+            transition: background-color 150ms ease, transform 160ms var(--ease-out);
         }
 
         .social-link svg {
@@ -295,29 +321,26 @@
             border-radius: 50%;
             background: var(--white);
             fill: var(--bg);
-            transition: transform 0.25s;
+            transition: transform 200ms var(--ease-out);
         }
 
-        .social-link:hover svg {
-            transform: rotate(-8deg) scale(1.05);
+        @media (hover: hover) and (pointer: fine) {
+            .social-link:hover {
+                background: rgba(255, 255, 255, 0.16);
+            }
+
+            .social-link:hover svg {
+                transform: rotate(-8deg);
+            }
         }
 
-        /* --- SECTION HEADINGS --- */
-        #publications > h2 {
-            font-size: clamp(2.25rem, 5vw, 3.5rem);
-            font-weight: 600;
-            line-height: 1.05;
-            letter-spacing: -0.04em;
-            margin-bottom: 40px;
-        }
-
+        /* --- PUBLICATIONS: glass cards --- */
         #publications > br,
         .pub-item br {
             display: none;
         }
 
-        /* --- PUBLICATIONS: glass cards --- */
-        #publications.active {
+        #publications {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 20px;
@@ -339,7 +362,6 @@
             position: relative;
             overflow: hidden;
             isolation: isolate;
-            transition: transform 0.25s, border-color 0.25s;
         }
 
         .pub-item::after {
@@ -353,20 +375,11 @@
             border-radius: 50%;
             background: radial-gradient(circle, rgba(139, 92, 246, 0.35), transparent 70%);
             opacity: 0.5;
-            transition: opacity 0.3s;
+            transition: opacity 200ms ease;
         }
 
         .pub-item:nth-of-type(2n)::after {
             background: radial-gradient(circle, rgba(217, 70, 239, 0.32), transparent 70%);
-        }
-
-        .pub-item:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.22);
-        }
-
-        .pub-item:hover::after {
-            opacity: 1;
         }
 
         .pub-meta {
@@ -394,12 +407,6 @@
             text-decoration: none;
         }
 
-        .pub-item h3 a:hover {
-            text-decoration: underline;
-            text-underline-offset: 4px;
-            text-decoration-thickness: 1px;
-        }
-
         .pub-item p {
             order: 3;
             font-size: 0.95rem;
@@ -408,12 +415,15 @@
             flex-grow: 1;
         }
 
-        .pub-link {
+        .pub-link,
+        .read-toggle {
             display: inline-flex;
             align-items: center;
+            gap: 8px;
             align-self: flex-start;
             min-height: var(--touch);
             padding: 0 20px;
+            font-family: var(--font);
             font-size: 0.875rem;
             font-weight: 600;
             color: var(--white);
@@ -421,21 +431,38 @@
             background: var(--glass-strong);
             border: 1px solid var(--border);
             border-radius: 999px;
-            transition: background-color 0.2s;
+            cursor: pointer;
+            transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
         }
 
         .pub-item .pub-link {
             order: 4;
         }
 
-        .pub-link:hover {
-            background: var(--white);
-            color: var(--bg);
+        @media (hover: hover) and (pointer: fine) {
+            .pub-item:hover {
+                border-color: rgba(255, 255, 255, 0.22);
+            }
+
+            .pub-item:hover::after {
+                opacity: 1;
+            }
+
+            .pub-item h3 a:hover {
+                text-decoration: underline;
+                text-underline-offset: 4px;
+                text-decoration-thickness: 1px;
+            }
+
+            .pub-link:hover,
+            .read-toggle:hover {
+                background: var(--white);
+                color: var(--bg);
+            }
         }
 
         /* --- BLOG --- */
         .blog-post {
-            cursor: pointer;
             position: relative;
             overflow: hidden;
             isolation: isolate;
@@ -447,22 +474,10 @@
             border-radius: var(--radius-xl);
             border: 1px solid rgba(255, 255, 255, 0.1);
             background:
-                linear-gradient(0deg, rgba(10, 9, 16, 0.92) 10%, rgba(10, 9, 16, 0.2) 100%),
-                radial-gradient(600px 300px at 80% 0%, rgba(139, 92, 246, 0.55), transparent 70%),
-                radial-gradient(400px 260px at 10% 10%, rgba(245, 158, 11, 0.3), transparent 70%),
-                radial-gradient(500px 300px at 100% 100%, rgba(217, 70, 239, 0.35), transparent 70%),
+                radial-gradient(600px 300px at 80% 0%, rgba(139, 92, 246, 0.5), transparent 70%),
+                radial-gradient(400px 260px at 10% 0%, rgba(245, 158, 11, 0.26), transparent 70%),
+                radial-gradient(500px 300px at 100% 380px, rgba(217, 70, 239, 0.3), transparent 70%),
                 var(--bg-2);
-            transition: transform 0.25s, border-color 0.25s;
-        }
-
-        .blog-post:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.22);
-        }
-
-        .blog-post:hover .pub-link {
-            background: var(--white);
-            color: var(--bg);
         }
 
         .blog-date {
@@ -486,62 +501,47 @@
             max-width: 16ch;
         }
 
-        .blog-post > p {
+        .blog-excerpt {
             font-size: 1rem;
             color: var(--muted);
             max-width: 620px;
             margin-bottom: 24px;
         }
 
-        /* --- ARTICLE --- */
-        #article-view {
-            max-width: 760px;
-            margin: 0 auto;
+        .blog-post.is-open .blog-excerpt {
+            display: none;
         }
 
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            min-height: var(--touch);
-            padding: 0 20px;
-            margin-bottom: 40px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--white);
-            background: var(--glass-strong);
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .back-link:hover {
-            background: rgba(255, 255, 255, 0.18);
-        }
-
-        .article-header {
-            margin-bottom: 40px;
-            padding-bottom: 32px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .article-header .blog-date {
+        .toggle-icon {
             display: inline-block;
+            transition: transform 200ms var(--ease-out);
         }
 
-        .article-header h1 {
-            font-size: clamp(2.25rem, 6vw, 4rem);
-            font-weight: 600;
-            line-height: 1.02;
-            letter-spacing: -0.045em;
-            margin-top: 20px;
+        .read-toggle[aria-expanded="true"] .toggle-icon {
+            transform: rotate(90deg);
         }
 
+        /* Full article, opened in place */
         .article-body {
+            max-width: 720px;
             font-size: 1.125rem;
             line-height: 1.8;
             color: var(--text);
+            margin: 8px 0 32px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+        }
+
+        @starting-style {
+            .article-body {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+        }
+
+        .article-body[hidden] {
+            display: none;
         }
 
         .article-body p {
@@ -552,19 +552,49 @@
             color: var(--white);
         }
 
-        .article-body h2 {
-            font-size: 1.75rem;
-            margin: 40px 0 16px;
+        /* --- PRESS FEEDBACK --- */
+        .social-link:active,
+        .pub-link:active,
+        .read-toggle:active {
+            transform: scale(0.97);
         }
 
-        .article-body ul {
-            margin-bottom: 24px;
-            padding-left: 22px;
+        /* --- HERO ENTRANCE (first load, once) --- */
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(12px); }
         }
 
-        .article-body li {
-            margin-bottom: 8px;
+        @keyframes photo-in {
+            from { opacity: 0; transform: scale(1.04); }
         }
+
+        .profile-img {
+            animation: photo-in 900ms var(--ease-out) backwards;
+        }
+
+        .bio > * {
+            animation: rise 500ms var(--ease-out) backwards;
+        }
+
+        .bio > :nth-child(1) { animation-delay: 80ms; }
+        .bio > :nth-child(2) { animation-delay: 140ms; }
+        .bio > :nth-child(3) { animation-delay: 190ms; }
+        .bio > :nth-child(4) { animation-delay: 230ms; }
+        .bio > :nth-child(5) { animation-delay: 260ms; }
+
+        /* --- SCROLL REVEAL (marketing-style, fires once) --- */
+        .js [data-reveal] {
+            clip-path: inset(0 0 100% 0);
+            transition: clip-path 600ms var(--ease-in-out) var(--reveal-delay, 0ms);
+        }
+
+        .js [data-reveal][data-visible] {
+            clip-path: inset(0 0 0 0);
+        }
+
+        .pub-item:nth-of-type(2) { --reveal-delay: 50ms; }
+        .pub-item:nth-of-type(3) { --reveal-delay: 90ms; }
+        .pub-item:nth-of-type(4) { --reveal-delay: 120ms; }
 
         /* --- FOOTER --- */
         footer {
@@ -598,7 +628,7 @@
                     linear-gradient(180deg, rgba(10, 9, 16, 0.75) 0%, rgba(10, 9, 16, 0) 22%);
             }
 
-            #publications.active {
+            #publications {
                 grid-template-columns: 1fr;
             }
         }
@@ -625,17 +655,26 @@
                 gap: 0;
             }
 
-            .nav-links button {
+            .nav-links a {
                 padding: 0 12px;
                 font-size: 0.875rem;
+            }
+
+            :root {
+                --header-offset: 84px;
             }
 
             main {
                 padding: 96px 12px 24px;
             }
 
-            #home.active {
+            #home {
                 margin-top: -84px;
+            }
+
+            #blog,
+            #publications {
+                margin-top: 88px;
             }
 
             .profile-container {
@@ -677,11 +716,15 @@
                 gap: 2px;
             }
 
+            :root {
+                --header-offset: 132px;
+            }
+
             main {
                 padding-top: 124px;
             }
 
-            #home.active {
+            #home {
                 margin-top: -112px;
             }
 
@@ -701,10 +744,54 @@
             }
         }
 
+        /* Reduced motion: keep gentle fades that aid comprehension,
+           drop movement, scaling and the sliding indicator. */
+        @keyframes fade {
+            from { opacity: 0; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
+            html {
+                scroll-behavior: auto;
+            }
+
+            .profile-img,
+            .bio > * {
+                animation-name: fade;
+            }
+
+            .js [data-reveal] {
+                clip-path: none;
+                opacity: 0;
+                transition: opacity 300ms ease var(--reveal-delay, 0ms);
+            }
+
+            .js [data-reveal][data-visible] {
+                clip-path: none;
+                opacity: 1;
+            }
+
+            .nav-links-active {
+                transition: none;
+            }
+
+            .social-link:active,
+            .pub-link:active,
+            .read-toggle:active,
+            .social-link:hover svg,
+            .read-toggle[aria-expanded="true"] .toggle-icon {
+                transform: none;
+            }
+
+            .article-body {
+                transition: opacity 200ms ease;
+                transform: none;
+            }
+
+            @starting-style {
+                .article-body {
+                    transform: none;
+                }
             }
         }
     </style>
@@ -712,18 +799,25 @@
 <body>
 
     <header id="site-header">
-        <nav>
+        <nav aria-label="Main">
             <div class="logo">Patrick Reiland</div>
-            <div class="nav-links" aria-label="Sections">
-                <button onclick="openTab('home')" id="btn-home" class="active">Home</button>
-                <button onclick="openTab('blog')" id="btn-blog">Blog</button>
-                <button onclick="openTab('publications')" id="btn-publications">Publications</button>
+            <div class="nav-tabs">
+                <div class="nav-links" aria-label="Sections">
+                    <a href="#home" data-section="home">Home</a>
+                    <a href="#blog" data-section="blog">Blog</a>
+                    <a href="#publications" data-section="publications">Publications</a>
+                </div>
+                <div class="nav-links nav-links-active" aria-hidden="true">
+                    <a href="#home" tabindex="-1" data-section="home">Home</a>
+                    <a href="#blog" tabindex="-1" data-section="blog">Blog</a>
+                    <a href="#publications" tabindex="-1" data-section="publications">Publications</a>
+                </div>
             </div>
         </nav>
     </header>
 
     <main id="main-content">
-        <section id="home" class="tab-content active">
+        <section id="home">
             <div class="profile-container">
                 <img src="portrait.JPG" alt="Patrick Reiland" class="profile-img" onerror="this.src='https://via.placeholder.com/200?text=Patrick+Reiland'">
                 
@@ -749,77 +843,15 @@
             </div>
         </section>
 
-        <section id="blog" class="tab-content">
-            <article class="blog-post" onclick="showArticle('rules-based-order')" tabindex="0" role="link" aria-label="Read full article: End of the rules-based world order?">
+        <section id="blog">
+            <h2 class="section-title" data-reveal>Blog</h2>
+            <article class="blog-post" data-reveal>
                 <div class="blog-date">January 26, 2026</div>
-                <h2 class="blog-title">End of the rules-based world order?</h2>
-                <p>
+                <h3 class="blog-title">End of the rules-based world order?</h3>
+                <p class="blog-excerpt">
                     Geneva/Switzerland. In January the global business and political community gathers yearly in a small Swiss town in the mountains – Davos. The World Economic Forum (WEF) in 2026 was set up to be loaded...
                 </p>
-                <span class="pub-link">Read full article &rarr;</span>
-            </article>
-        </section>
-
-        <section id="publications" class="tab-content">
-            <h2>Selected Publications & Articles</h2>
-            <br>
-            <div class="pub-item">
-                <h3><a href="https://www.freiheit.org/human-rights-hub-geneva/high-level-segment-un-human-rights-council" target="_blank">High-Level Segment of the UN Human Rights Council</a></h3>
-                <div class="pub-meta">Human Rights Hub Geneva - Friedrich Naumann Foundation</div>
-                <p>Key insights and summaries from the high-level segment discussions at the UN Human Rights Council.</p>
-                <br>
-                <a href="https://www.freiheit.org/human-rights-hub-geneva/high-level-segment-un-human-rights-council" class="pub-link" target="_blank">Read Article &rarr;</a>
-            </div>
-
-            <div class="pub-item">
-                <h3><a href="https://www.freiheit.org/human-rights-hub-geneva/wsis-process-defense-liberal-rules-based-international-order" target="_blank">WSIS Process: In Defense of a Liberal Rules-Based International Order</a></h3>
-                <div class="pub-meta">Human Rights Hub Geneva - Friedrich Naumann Foundation</div>
-                <p>Exploring the World Summit on the Information Society (WSIS) and the preservation of liberal values in digital governance.</p>
-                <br>
-                <a href="https://www.freiheit.org/human-rights-hub-geneva/wsis-process-defense-liberal-rules-based-international-order" class="pub-link" target="_blank">Read Article &rarr;</a>
-            </div>
-
-            <div class="pub-item">
-                <h3><a href="https://www.freiheit.org/human-rights-hub-geneva/global-digital-compact-adopted-un-member-states" target="_blank">Global Digital Compact Adopted by UN Member States</a></h3>
-                <div class="pub-meta">Human Rights Hub Geneva - Friedrich Naumann Foundation</div>
-                <p>An overview of the adoption of the Global Digital Compact and its implications for international digital cooperation.</p>
-                <br>
-                <a href="https://www.freiheit.org/human-rights-hub-geneva/global-digital-compact-adopted-un-member-states" class="pub-link" target="_blank">Read Article &rarr;</a>
-            </div>
-
-            <div class="pub-item">
-                <h3><a href="https://aiforgood.itu.int/bringing-ai-into-human-rights-why-dialogue-matters/" target="_blank">Bringing AI into Human Rights: Why Dialogue Matters</a></h3>
-                <div class="pub-meta">AI for Good (ITU)</div>
-                <p>Discussing the critical need for interdisciplinary dialogue to ensure AI development aligns with human rights standards.</p>
-                <br>
-                <a href="https://aiforgood.itu.int/bringing-ai-into-human-rights-why-dialogue-matters/" class="pub-link" target="_blank">Read Article &rarr;</a>
-            </div>
-        </section>
-
-        <!-- Article View Container (Hidden by Default) -->
-        <section id="article-view" style="display: none;">
-            <a class="back-link" href="#blog" onclick="closeArticle(); return false;">&larr; Back to Blog</a>
-            <div id="article-content">
-                <!-- Content injected via JS -->
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <p>&copy; 2026 Patrick Reiland. Geneva, Switzerland.</p>
-    </footer>
-
-    <script>
-        const articles = {
-            'rules-based-order': {
-                title: "End of the rules-based world order?",
-                date: "January 26, 2026",
-                content: `
-                    <div class="article-header">
-                        <div class="blog-date">January 26, 2026</div>
-                        <h1>End of the rules-based world order?</h1>
-                    </div>
-                    <div class="article-body">
+                <div class="article-body" id="article-rules-based-order" hidden>
                         <p><strong>Geneva/Switzerland.</strong> In January the global business and political community gathers yearly in a small Swiss town in the mountains – Davos. The World Economic Forum (WEF) in 2026 was set up to be loaded. Globally, tensions are high after the abduction of Nicolas Maduro by the US and the intensifying threats made by Donald Trump regarding his ambitions to capture Greenland – a NATO territory.</p>
                         
                         <p>While many of the pundits, politicians and business leaders were awaiting Trumps’ speech, Mark Carney, the Prime Minister of Canada gave one of the most defining speeches of the meeting. Referring to an analogy used by Václav Havel, he laid bare the flaws of the post WWII international order. He made it clear that the western states, including Canada, should stop pretending that the world is still the same as back then. He also described the past world order as a narrative following the winner and victim logic which is not up-to-date enough for todays’ world.</p>
@@ -835,60 +867,157 @@
                         <p>Now that the rules-based order has been declared over, what comes next?</p>
                         
                         <p>Finland’s Alexander Stubb, who has quite a good connection to Donald Trump for a European leader, proposes the conceptualization of value-based realism and multipolarity based on transactionalism that might replace the multilateralism that we have known for years.</p>
-                    </div>
-                `
-            }
-        };
+                    
+                </div>
+                <button type="button" class="read-toggle" aria-expanded="false" aria-controls="article-rules-based-order">
+                    <span class="toggle-label">Read full article</span>
+                    <span class="toggle-icon" aria-hidden="true">&rarr;</span>
+                </button>
+            </article>
+        </section>
 
-        function openTab(tabName) {
-            closeArticle();
-            var contents = document.getElementsByClassName("tab-content");
-            for (var i = 0; i < contents.length; i++) {
-                contents[i].classList.remove("active");
-            }
-            var buttons = document.querySelectorAll(".nav-links button");
-            for (var i = 0; i < buttons.length; i++) {
-                buttons[i].classList.remove("active");
-            }
-            document.getElementById(tabName).classList.add("active");
-            document.getElementById("btn-" + tabName).classList.add("active");
-            buttons.forEach(function (b) { b.removeAttribute("aria-current"); });
-            document.getElementById("btn-" + tabName).setAttribute("aria-current", "page");
-            window.scrollTo(0, 0);
-        }
+        <section id="publications">
+            <h2 class="section-title" data-reveal>Selected Publications & Articles</h2>
+            <br>
+            <div class="pub-item" data-reveal>
+                <h3><a href="https://www.freiheit.org/human-rights-hub-geneva/high-level-segment-un-human-rights-council" target="_blank" rel="noopener">High-Level Segment of the UN Human Rights Council</a></h3>
+                <div class="pub-meta">Human Rights Hub Geneva - Friedrich Naumann Foundation</div>
+                <p>Key insights and summaries from the high-level segment discussions at the UN Human Rights Council.</p>
+                <br>
+                <a href="https://www.freiheit.org/human-rights-hub-geneva/high-level-segment-un-human-rights-council" class="pub-link" target="_blank" rel="noopener">Read Article &rarr;</a>
+            </div>
 
-        function showArticle(slug) {
-            const article = articles[slug];
-            if (!article) return;
-            var contents = document.getElementsByClassName("tab-content");
-            for (var i = 0; i < contents.length; i++) {
-                contents[i].style.display = "none";
-            }
-            const articleView = document.getElementById("article-view");
-            const articleContent = document.getElementById("article-content");
-            articleContent.innerHTML = article.content;
-            articleView.style.display = "block";
-            window.scrollTo(0, 0);
-        }
+            <div class="pub-item" data-reveal>
+                <h3><a href="https://www.freiheit.org/human-rights-hub-geneva/wsis-process-defense-liberal-rules-based-international-order" target="_blank" rel="noopener">WSIS Process: In Defense of a Liberal Rules-Based International Order</a></h3>
+                <div class="pub-meta">Human Rights Hub Geneva - Friedrich Naumann Foundation</div>
+                <p>Exploring the World Summit on the Information Society (WSIS) and the preservation of liberal values in digital governance.</p>
+                <br>
+                <a href="https://www.freiheit.org/human-rights-hub-geneva/wsis-process-defense-liberal-rules-based-international-order" class="pub-link" target="_blank" rel="noopener">Read Article &rarr;</a>
+            </div>
 
-        function closeArticle() {
-            const articleView = document.getElementById("article-view");
-            articleView.style.display = "none";
-            var contents = document.getElementsByClassName("tab-content");
-            for (var i = 0; i < contents.length; i++) {
-                contents[i].style.display = ""; 
-            }
-        }
+            <div class="pub-item" data-reveal>
+                <h3><a href="https://www.freiheit.org/human-rights-hub-geneva/global-digital-compact-adopted-un-member-states" target="_blank" rel="noopener">Global Digital Compact Adopted by UN Member States</a></h3>
+                <div class="pub-meta">Human Rights Hub Geneva - Friedrich Naumann Foundation</div>
+                <p>An overview of the adoption of the Global Digital Compact and its implications for international digital cooperation.</p>
+                <br>
+                <a href="https://www.freiheit.org/human-rights-hub-geneva/global-digital-compact-adopted-un-member-states" class="pub-link" target="_blank" rel="noopener">Read Article &rarr;</a>
+            </div>
 
-        document.getElementById("btn-home").setAttribute("aria-current", "page");
-        document.querySelectorAll(".blog-post").forEach(function (post) {
-            post.addEventListener("keydown", function (e) {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    post.click();
-                }
+            <div class="pub-item" data-reveal>
+                <h3><a href="https://aiforgood.itu.int/bringing-ai-into-human-rights-why-dialogue-matters/" target="_blank" rel="noopener">Bringing AI into Human Rights: Why Dialogue Matters</a></h3>
+                <div class="pub-meta">AI for Good (ITU)</div>
+                <p>Discussing the critical need for interdisciplinary dialogue to ensure AI development aligns with human rights standards.</p>
+                <br>
+                <a href="https://aiforgood.itu.int/bringing-ai-into-human-rights-why-dialogue-matters/" class="pub-link" target="_blank" rel="noopener">Read Article &rarr;</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Patrick Reiland. Geneva, Switzerland.</p>
+    </footer>
+
+    <script>
+        (function () {
+            var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+            /* ---- Menu: sliding active pill (clip-path on the styled copy) ---- */
+            var tabs = document.querySelector(".nav-tabs");
+            var activeCopy = document.querySelector(".nav-links-active");
+            var navLinks = document.querySelectorAll(".nav-links:not(.nav-links-active) a");
+            var current = null;
+
+            function setActive(id) {
+                var link = document.querySelector('.nav-links:not(.nav-links-active) a[data-section="' + id + '"]');
+                if (!link) return;
+                current = id;
+                navLinks.forEach(function (a) {
+                    if (a === link) a.setAttribute("aria-current", "location");
+                    else a.removeAttribute("aria-current");
+                });
+                var box = tabs.getBoundingClientRect();
+                var r = link.getBoundingClientRect();
+                var top = r.top - box.top;
+                var left = r.left - box.left;
+                var right = box.right - r.right;
+                var bottom = box.bottom - r.bottom;
+                activeCopy.style.clipPath = "inset(" + top + "px " + right + "px " + bottom + "px " + left + "px round 999px)";
+            }
+
+            /* Clicking a link moves the pill straight to the target;
+               scroll tracking pauses until the smooth scroll ends. */
+            var locked = false, unlockTimer;
+            navLinks.forEach(function (a) {
+                a.addEventListener("click", function () {
+                    locked = true;
+                    setActive(a.dataset.section);
+                    clearTimeout(unlockTimer);
+                    unlockTimer = setTimeout(function () { locked = false; }, 900);
+                });
             });
-        });
+            window.addEventListener("scrollend", function () {
+                clearTimeout(unlockTimer);
+                locked = false;
+            });
+
+            /* Scroll tracking: the section crossing the middle of the screen is active */
+            var sections = ["home", "blog", "publications"].map(function (id) {
+                return document.getElementById(id);
+            });
+            if ("IntersectionObserver" in window) {
+                var spy = new IntersectionObserver(function (entries) {
+                    if (locked) return;
+                    entries.forEach(function (e) {
+                        if (e.isIntersecting) setActive(e.target.id);
+                    });
+                }, { rootMargin: "-45% 0px -50% 0px" });
+                sections.forEach(function (sec) { spy.observe(sec); });
+            }
+
+            /* Place the pill without animating on first paint and on resize */
+            function placeInstantly() {
+                activeCopy.style.transition = "none";
+                setActive(current || (location.hash ? location.hash.slice(1) : "home"));
+                activeCopy.getBoundingClientRect();
+                activeCopy.style.transition = "";
+            }
+            placeInstantly();
+            window.addEventListener("resize", placeInstantly);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInstantly);
+
+            /* ---- Scroll reveal, once per element ---- */
+            var revealables = document.querySelectorAll("[data-reveal]");
+            if ("IntersectionObserver" in window) {
+                var reveal = new IntersectionObserver(function (entries, obs) {
+                    entries.forEach(function (e) {
+                        if (!e.isIntersecting) return;
+                        e.target.setAttribute("data-visible", "");
+                        obs.unobserve(e.target);
+                    });
+                }, { rootMargin: "0px 0px -100px 0px" });
+                revealables.forEach(function (el) { reveal.observe(el); });
+            } else {
+                revealables.forEach(function (el) { el.setAttribute("data-visible", ""); });
+            }
+
+            /* ---- Blog: open the full article in place ---- */
+            document.querySelectorAll(".read-toggle").forEach(function (btn) {
+                var post = btn.closest(".blog-post");
+                var body = document.getElementById(btn.getAttribute("aria-controls"));
+                var label = btn.querySelector(".toggle-label");
+                btn.addEventListener("click", function () {
+                    var open = btn.getAttribute("aria-expanded") === "true";
+                    btn.setAttribute("aria-expanded", String(!open));
+                    body.hidden = open;
+                    post.classList.toggle("is-open", !open);
+                    label.textContent = open ? "Read full article" : "Show less";
+                    if (open && post.getBoundingClientRect().top < 0) {
+                        post.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+                    }
+                });
+            });
+        })();
     </script>
 </body>
 </html>
